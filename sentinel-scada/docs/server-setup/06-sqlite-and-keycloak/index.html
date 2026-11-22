@@ -19,13 +19,12 @@
     Understand the security ladder, move the server from XML mode to SQLite mode knowing exactly what changes and that it cannot be undone, and know where to find the Keycloak setup for regulated sites.
   </div>
 
-  <div class="warn"><b>Draft</b> The Keycloak pictures at the end are still to come.</div>
 
   <h2 id="the-security-ladder">The security ladder</h2>
   <figure>
     <svg viewBox="0 0 720 320" role="img" aria-labelledby="ladder-title ladder-desc" style="display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(8,20,50,0.25);font-family:system-ui,-apple-system,'Segoe UI',sans-serif">
       <title id="ladder-title">The security ladder</title>
-      <desc id="ladder-desc">Three steps rising from left to right. XML at the bottom, for development, small LAN and home automation projects. SQLite in the middle, with an encrypted database and a tamper-evident audit trail for commercial projects. Keycloak at the top, for regulated sites (21 CFR Part 11), with single sign-on, electronic signatures and robust administration. An arrow points up the steps: you can climb, but never step back down.</desc>
+      <desc id="ladder-desc">Three steps rising from left to right. XML at the bottom, for development, small LAN and home automation projects. SQLite in the middle, with accounts held in a database and a tamper-evident audit trail for commercial projects. Keycloak at the top, for regulated sites (21 CFR Part 11), with single sign-on, electronic signatures and robust administration. An arrow points up the steps: you can climb, but never step back down.</desc>
       <defs>
         <linearGradient id="ladder-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14305f"/><stop offset="1" stop-color="#0b1c3c"/></linearGradient>
         <marker id="ladder-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f2c14e"/></marker>
@@ -52,7 +51,7 @@
       <rect x="260" y="160" width="200" height="115" fill="#2b6bd1"/>
       <rect x="260" y="160" width="200" height="6" fill="#5a93ea"/>
       <text x="360" y="190" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">SQLite</text>
-      <text x="360" y="212" fill="#d6e6ff" font-size="11.5" text-anchor="middle">Encrypted database</text>
+      <text x="360" y="212" fill="#d6e6ff" font-size="11.5" text-anchor="middle">Accounts held in a database</text>
       <text x="360" y="229" fill="#d6e6ff" font-size="11.5" text-anchor="middle">Tamper-evident audit trail</text>
       <text x="360" y="246" fill="#d6e6ff" font-size="11.5" text-anchor="middle">for commercial projects</text>
       <g transform="translate(352 108)">
@@ -87,7 +86,7 @@
   <p>SentinelSCADA has three security modes, one above the other:</p>
   <ul>
     <li><strong>XML</strong> is where every new project starts. Accounts and the audit log are kept in plain XML files on the server. However, passwords are never stored as plain text. They are protected with strong one-way cryptography, so they cannot be read back from the file, and guessing them is deliberately slow. The files themselves are not encrypted, and the audit log is not protected against tampering. XML is suitable for development, testing and non-regulated sites, and it is what Parts 1 to 5 used.</li>
-    <li><strong>SQLite (cryptographically chained)</strong> raises the bar from XML. Accounts and records live in an encrypted database instead of plain files, and every audit record is hash-chained to the one before it and mirrored in secure operating system storage, so that any tampering with the log can be detected. In practice that means:
+    <li><strong>SQLite (cryptographically chained)</strong> raises the bar from XML. Accounts and records live in a database instead of plain files, and every audit record is hash-chained to the one before it and mirrored in secure operating system storage, so that any tampering with the log can be detected. In practice that means:
       <ul>
         <li><strong>Accountability you can show.</strong> You can demonstrate who changed what and when, and that the record has not been altered afterwards. That is useful for customers, auditors and insurers who ask for it.</li>
         <li><strong>A step toward regulated work without extra cost.</strong> Both XML and SQLite are in every edition, so moving up the ladder needs no new licence, and it keeps the way open to Keycloak later if you ever need it.</li>
@@ -154,16 +153,42 @@
   </figure>
 
   <h2>Keycloak, for regulated sites</h2>
+  <div class="warn"><strong>Keycloak is the most advanced topic in SentinelSCADA.</strong> It needs a robust set-up, administration by an IT professional, security auditing and penetration testing before it is used in a commercial situation. This guide introduces it. It does not set it up for you.</div>
   <div class="warn"><strong>Do not choose Keycloak unless you hold a Clipper or TradeWinds licence and your IT team has already set up Keycloak.</strong> The option appears in the Security Level dialog on every edition, but Keycloak support begins at Clipper. Choosing it without both of those leaves nobody able to sign in, because local accounts can no longer be created. Like the step to SQLite, it cannot be undone.</div>
   <p>The list under <a href="#the-security-ladder">The security ladder</a> shows what Keycloak gives you. This is what it asks of you in return:</p>
   <ul>
-    <li><strong>Keycloak has to be run.</strong> It must be deployed, configured and kept running, which normally takes an IT professional. If the Keycloak server cannot be reached, nobody can sign in.</li>
+    <li><strong>Keycloak has to be run.</strong> It must be deployed, configured and kept running, which normally takes an IT professional. A Docker container for Keycloak is available, and is perhaps the simplest route to set it up. If the Keycloak server cannot be reached, nobody can sign in.</li>
     <li><strong>Use it with HTTPS,</strong> as set up in <a href="../05-https-and-certificates/">Part 5</a>.</li>
     <li><strong>Local accounts go away.</strong> Local user accounts can no longer be created for the project, because accounts are managed externally, in Keycloak.</li>
     <li><strong>It needs a Clipper or TradeWinds licence,</strong> and, like the step to SQLite, it cannot be undone.</li>
   </ul>
-  <p>Setting up Keycloak is a job for your own IT team, and this guide does not cover it. It involves Docker and Keycloak configuration. The Server Guide describes the security modes and the setup in detail. Open it from the tray menu with <b>Help (Server Guide)&hellip;</b>.</p>
-  <!-- SHOTS NEEDED: Help (Server Guide) in the tray menu, the security modes page, the Keycloak setup page -->
+  <p>Setting up <a href="https://www.keycloak.org/" target="_blank" rel="noopener noreferrer">Keycloak</a> is a job for your own IT team, and this guide does not cover it. The Keycloak website has its own documentation and downloads. To give you an idea of the kind of environment involved, here are two pictures from our own development machine. They are illustrations only, not a recommended or validated layout.</p>
+  <p>Keycloak is commonly run in a container. Here it is running in Docker Desktop, on port 8080.</p>
+  <figure>
+    <img src="08.png" alt="Docker Desktop showing one running container named keycloak, using the image keycloak/keycloak:latest and port 8080" width="1689" height="492">
+    <figcaption>Keycloak running as a container in Docker Desktop, on a development machine.</figcaption>
+  </figure>
+  <p>In Keycloak&rsquo;s own administration console, SentinelSCADA has a realm of its own. The highlighted entries are the two clients that SentinelSCADA uses to sign people in and to check them.</p>
+  <figure>
+    <img src="09.png" alt="The Keycloak administration console, in a realm named sentinel, showing the clients list with the two SentinelSCADA clients, sentinel-scada and sentinel-scada-verify, highlighted" width="1668" height="710">
+    <figcaption>The SentinelSCADA clients in Keycloak&rsquo;s administration console.</figcaption>
+  </figure>
+
+  <p>Two clients matter here. The first, <code>sentinel-scada</code>, is the one people sign in through. The second, <code>sentinel-scada-verify</code>, is a verification client that SentinelSCADA uses internally to validate people when they change values and carry out similar signed actions. It has to be set up, as well as the first, for those validations to work.</p>
+  <figure>
+    <img src="10.png" alt="Two Keycloak clients: sentinel-scada, Sentinel SCADA Users, and sentinel-scada-verify, SentinelSCADA - Verification Client, with the description Internal use only for Sentinel to Validate Users in Kiosk" width="993" height="84">
+    <figcaption>The two clients: one for sign-in, one for verification. Both are described in the Server Guide.</figcaption>
+  </figure>
+  <p>Setting up the verification client is part of the Keycloak instructions in the Server Guide, which cover it in detail.</p>
+
+  <h2>Next: the Server Guide</h2>
+  <p>SentinelSCADA carries its own set of guides. Open them from the Launcher&rsquo;s tray menu with <b>Help (Server Guide)&hellip;</b>. Review these next, in whichever order suits you:</p>
+  <ul>
+    <li><strong>Getting set up:</strong> <i>Deployment</i> and <i>Troubleshooting</i>.</li>
+    <li><strong>Security and certificates:</strong> <i>HTTPS and Certificates</i>, <i>New-SentinelCert.ps1 Reference</i>, <i>Security Modes</i>, <i>Runtime Control</i> and <i>Audit Trail</i>.</li>
+    <li><strong>Keycloak and regulated use:</strong> <i>Keycloak Docker Setup</i>, <i>Keycloak Custom Theme</i> and <i>Electronic Signatures (CFR 11)</i>.</li>
+  </ul>
+  <div class="note"><strong>These guides are a starting point.</strong> They are there to put you on the path, not to be followed blindly. They describe one way of doing things, on one kind of machine. You remain responsible for setting up, securing and validating your own installation to your own criteria, and to those of any regulator, customer or standard that applies to you.</div>
 
   <h2>Checkpoint</h2>
   <p>You now have a server in SQLite mode, with your accounts and roles intact, the default passwords changed and a tamper-evident audit trail.</p>
