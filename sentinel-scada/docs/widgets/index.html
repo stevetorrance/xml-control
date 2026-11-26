@@ -15,7 +15,7 @@
   <h1>Widget Summary</h1>
   <p class="tagline">Every widget in the Toolbox, with the same glyph you see on its button, and what it is for.</p>
 
-  <p>There are 28 widgets, in four groups that match the Toolbox in the designer. Most display widgets only show data. Widgets that write to tags (the Controls group, Recipe Control, the Data Label when Allow Control Write is on, and the pump, valve and symbol widgets when click-to-toggle is on) take effect on live equipment as soon as an operator uses them - subject to the authentication settings in place.</p>
+  <p>There are 30 widgets, in four groups that match the Toolbox in the designer. Most display widgets only show data. Widgets that write to tags (the Controls group, Recipe Control, the Data Label when Allow Control Write is on, and the pump, valve and symbol widgets when click-to-toggle is on) take effect on live equipment as soon as an operator uses them - subject to the authentication settings in place.</p>
 
   <h2>Process &amp; Symbols</h2>
   <p class="tagline">Equipment and drawing pieces for building a process picture (a P&amp;ID-style screen).</p>
@@ -157,6 +157,13 @@
         <p>A rolling live line plot of one or more tags against time, with colour-coded series and a legend. It makes it easy to see which way a process variable is heading. It plots a live buffer rather than the historian, so use a report for stored history.</p>
       </div>
     </div>
+    <div class="widget">
+      <div class="glyph"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" aria-hidden="true" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="5.5" rx="8" ry="3" stroke="#22d3ee" stroke-width="1.8"/><path d="M4 5.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" stroke="#22d3ee" stroke-width="1.8"/><path d="M4 11.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" stroke="#22d3ee" stroke-width="1.8"/><circle cx="17.5" cy="17.5" r="2.5" fill="#10b981"/></svg></div>
+      <div class="wtext">
+        <h3>Data Connector</h3>
+        <p>Shows tables of ordinary business data, such as production schedules, shift rosters, digital menus or a weather snapshot, read from a local SQLite database file. It can display the result as a table, a grouped menu list or a single-record card, with column formatting and highlight or dim rules for particular rows. Each connector is a read-only database connection that runs named queries on a timer; the data is only ever read, never written. Key values can optionally be mapped into ordinary tags for alarms, history and PLC logic. The number of connectors in a project depends on the licence edition: Evaluation 1, Home 2, Standard 4, Pro 8, Clipper 16 and TradeWinds 32. The table, menu and card displays themselves do not use up any tags.</p>
+      </div>
+    </div>
   </div>
   <h2>Controls</h2>
   <p class="tagline">Widgets that act. They write to tags, and so to live equipment, the moment an operator uses them. (Recipe Control, under Alarms &amp; Recipes, does the same.)</p>
@@ -187,6 +194,13 @@
       <div class="wtext">
         <h3>Mode Selector</h3>
         <p>Chooses one of up to eight named positions, such as Hand / Off / Auto, Duty / Standby or Speed 1 / 2 / 3, each writing its own value to the bound tag. The lit position always follows the tag, with a dashed outline while a click waits to be confirmed, and each position can have its own colour. It can ask for confirmation before writing, and becomes a read-only display for users without write permission. Use a Button / Switch for plain on or off.</p>
+      </div>
+    </div>
+    <div class="widget">
+      <div class="glyph"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#38bdf8" stroke-width="2"/><circle cx="12" cy="12" r="6" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="14 6"/><line x1="12" y1="12" x2="12" y2="6.5" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="12" x2="15.5" y2="13.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="1.4" fill="#f59e0b"/></svg></div>
+      <div class="wtext">
+        <h3>Timeswitch</h3>
+        <p>A two-channel 24-hour time clock for switching equipment on a schedule, such as heating, lighting or pumps. A live clockface shows both channels, each with up to three on and off periods a day, plus holiday and special-day exceptions from a calendar. Operators can set each channel to Off, Auto or On, or tap a +1h Boost to run it for a while longer. The schedule runs on the server, so it keeps switching with no browser open and an active boost survives a restart. A project can have up to 32 Timeswitches, whatever the licence edition. Operators with write permission can change a channel's mode or boost it, and everyone else sees a read-only display.</p>
       </div>
     </div>
     <div class="widget">
