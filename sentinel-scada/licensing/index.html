@@ -307,6 +307,9 @@
   }
   .inc h3{font-size:14px;font-weight:700;margin:0 0 4px}
   .inc p{margin:0;font-size:12.5px;color:var(--ink-dim)}
+  .inc--wide{grid-column:1/-1}
+  @media (min-width:560px){.inc--wide{grid-column:span 2}}
+  .inc ul{margin:0 0 8px;padding-left:18px;font-size:12.5px;color:var(--ink-dim)}
 
   /* ---------- comparison table ---------- */
   .card{
@@ -473,7 +476,7 @@
 
       <div class="tier">
         <div class="tier-head"><div class="tier-name">STANDARD</div><div class="flag">Commercial</div></div>
-        <div class="price">&pound;495<small>One time, perpetual</small></div>
+        <div class="price">&pound;1,295<small>One time, perpetual</small></div>
         <p class="who">The entry commercial tier, for small installations and single machines, when the project is for business use.</p>
         <div class="allow">2,048 <span>Tags</span></div>
         <ul class="pts">
@@ -487,7 +490,7 @@
 
       <div class="tier tier--lead">
         <div class="tier-head"><div class="tier-name">PRO</div><div class="flag">Commercial</div></div>
-        <div class="price">&pound;1,895<small>One time, perpetual</small></div>
+        <div class="price">&pound;4,950<small>One time, perpetual</small></div>
         <p class="who">The mid-range tier for standard utility facilities and growing deployments. The same features as Standard, with four times the tags.</p>
         <div class="allow">8,192 <span>Tags</span></div>
         <ul class="pts">
@@ -553,6 +556,17 @@
       <div class="inc"><h3>XML and SQLite security</h3><p>Both security modes are in every edition, with the audit trail protected by chained record hashes in SQLite mode.</p></div>
       <div class="inc"><h3>PDF reports</h3><p>Standard PDF reports from Home upwards, with no watermark. Evaluation reports carry an Evaluation Mode note.</p></div>
       <div class="inc"><h3>Perpetual</h3><p>A licence does not expire or need renewing. The licence you buy keeps working.</p></div>
+      <div class="inc inc--wide">
+        <h3>Drivers included</h3>
+        <ul>
+          <li><b>Modbus TCP</b> &mdash; for PLCs and other field devices.</li>
+          <li><b>Modbus SIM</b> (one per project) &mdash; simulated tags, for building and testing without hardware.</li>
+          <li><b>WorldSystem</b> (one per project) &mdash; PC variables, such as time, date and CPU use.</li>
+          <li><b>AstroPLC</b> (one per project) &mdash; IEC 61131-3 Ed.2 Structured Text logic engine.</li>
+        </ul>
+        <p>Each configured device, including these built-in ones, counts towards your edition&rsquo;s driver limit.</p>
+        <p style="margin-top:8px">More drivers, including <b>OPC UA</b>, will be added as they become available.</p>
+      </div>
     </div>
   </section>
 
@@ -575,7 +589,7 @@
           </thead>
           <tbody>
             <tr class="group"><th colspan="7" scope="colgroup">Price</th></tr>
-            <tr><th scope="row">Price (per server PC, 2026/7)</th><td>Free</td><td>&pound;95</td><td>&pound;495</td><td class="col-lead">&pound;1,895</td><td>On request</td><td>On request</td></tr>
+            <tr><th scope="row">Price (per server PC, 2026/7)</th><td>Free</td><td>&pound;95</td><td>&pound;1,295</td><td class="col-lead">&pound;4,950</td><td>On request</td><td>On request</td></tr>
             <tr><th scope="row">Licence transfer fee</th><td class="no">&mdash;</td><td>&pound;40</td><td>&pound;100</td><td class="col-lead">&pound;200</td><td>On request</td><td>On request</td></tr>
 
             <tr class="group"><th colspan="7" scope="colgroup">Capacity</th></tr>
