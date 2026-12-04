@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Performance, Sizing &amp; Hardware - SentinelSCADA</title>
+  <link rel="icon" href="../../../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <link rel="stylesheet" href="../tutorial/tutorial.css">
+  <style>
+    /* Tables: navy header band, soft card, striped rows, a colour per edition. */
+    :root { --card: #fff; --stripe: #f4f8fd; --hover: #e6f0fa; --line: #dbe6f2; --glow: rgba(20, 50, 100, 0.14); }
+    @media (prefers-color-scheme: dark) {
+      :root { --card: #172130; --stripe: #1c293c; --hover: #22344d; --line: #2a3c55; --glow: rgba(0, 0, 0, 0.45); }
+    }
+    .tscroll { overflow-x: auto; margin: 1.5rem 0 1.8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 10px 28px var(--glow); }
+    /* Many-column tables break out of the 48rem text column, as .wide-shot does. */
+    .tscroll.wide { width: min(72rem, calc(100vw - 2rem)); margin-left: 50%; transform: translateX(-50%); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
+    thead { background: linear-gradient(100deg, #0d2447, #1e62b0 60%, #0d7f9e); color: #fff; }
+    th { text-align: left; vertical-align: bottom; padding: 0.8rem 0.7rem; font-size: 0.74rem; letter-spacing: 0.05em; text-transform: uppercase; border-bottom: 3px solid #e0a100; }
+    th code { text-transform: none; letter-spacing: 0; }
+    td { vertical-align: middle; padding: 0.7rem; border-top: 1px solid var(--line); }
+    th.num, td.num { text-align: center; }
+    tbody tr:nth-child(even) { background: var(--stripe); }
+    tbody tr:hover { background: var(--hover); }
+    td:first-child { border-left: 4px solid #1e62b0; }
+    td small { display: block; color: var(--muted); font-size: 0.78rem; white-space: nowrap; }
+    tr.ed-home td:first-child { border-left-color: #2e9e5b; }
+    tr.ed-standard td:first-child { border-left-color: #0f9bb5; }
+    tr.ed-pro td:first-child { border-left-color: #2f74d0; }
+    tr.ed-clipper td:first-child { border-left-color: #7a5ccf; }
+    tr.ed-tradewinds td:first-child { border-left-color: #e0a100; }
+    #glossary-of-terms--abbreviations ~ .tscroll td { vertical-align: top; }
+    .note b ~ b, .warn b ~ b { text-transform: none; font-size: inherit; letter-spacing: normal; margin-right: 0; }
+    code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.88em; overflow-wrap: break-word; }
+  </style>
+</head>
+<body>
+  <a class="brand" href="../../">
+    <picture>
+      <source srcset="../../../assets/sentinel-horizontal-dark.png" media="(prefers-color-scheme: dark)">
+      <img src="../../../assets/sentinel-horizontal-light.png" alt="SentinelSCADA" width="768" height="181">
+    </picture>
+  </a>
+  <p class="crumbs"><a href="../../">SentinelSCADA</a> &rsaquo; Performance, Sizing &amp; Hardware</p>
+
+  <h1>SentinelSCADA — Performance, Sizing &amp; Hardware Guidelines</h1>
+  <p>This guide summarises verified benchmark results and practical sizing guidelines for CPU, RAM, network, and historian disk storage across all SentinelSCADA editions. If any technical terms or abbreviations are unfamiliar, please see the full <a href="#glossary-of-terms--abbreviations">Glossary of Terms &amp; Abbreviations</a> at the bottom of this page for plain-English explanations.</p>
+  <h2 id="verified-benchmark-summary">Verified Benchmark Summary</h2>
+  <p>All figures below were measured on a modest <b>4 GB RAM Windows Server 2022 VM (x64, 4 virtual CPUs, 2.11 GHz)</b> running both <code>SentinelServer</code> and a 240-device Modbus TCP test rig (<code>ModbusHydra</code>) on the same host, with external TLS WebSocket clients (<code>wss://</code>) connecting over Ethernet.</p>
+  <h3 id="1-edition-scaling-1000-ms-poll-rate-25-pointsdevice">1. Edition Scaling (<code>1000 ms</code> poll rate, 25 points/device)</h3>
+  <div class="tscroll wide">
+  <table>
+    <thead><tr><th>Edition</th><th class="num">Modbus Devices</th><th class="num">Live Tags</th><th class="num">Concurrent TLS Clients</th><th class="num">Realistic Screen Load (<code>48 tags/client</code>)</th><th class="num">Worst-Case Firehose (<code>all tags</code>)</th><th class="num">Steady p95 Lag</th><th class="num">Reconnects</th><th>VM CPU / RAM</th></tr></thead>
+    <tbody>
+      <tr class="ed-home"><td><b>Home</b></td><td class="num">7 <small>+ WorldSystem</small></td><td class="num">177</td><td class="num">4</td><td class="num">160 msg/s</td><td class="num">531 msg/s</td><td class="num">20–60 ms</td><td class="num">0</td><td>3–6% / 1.9 GB</td></tr>
+      <tr class="ed-standard"><td><b>Standard</b></td><td class="num">31 <small>+ WorldSystem</small></td><td class="num">777</td><td class="num">8</td><td class="num">384 msg/s</td><td class="num">5,439 msg/s</td><td class="num">110–120 ms</td><td class="num">0</td><td>8% / 2.2 GB</td></tr>
+      <tr class="ed-pro"><td><b>Pro</b></td><td class="num">63 <small>+ WorldSystem</small></td><td class="num">1,577</td><td class="num">32</td><td class="num">1,536 msg/s</td><td class="num">47,308 msg/s</td><td class="num">100–120 ms</td><td class="num">0</td><td>9% / 2.3 GB</td></tr>
+      <tr class="ed-clipper"><td><b>Clipper</b></td><td class="num">127 <small>+ WorldSystem</small></td><td class="num">3,177</td><td class="num">64</td><td class="num">3,072 msg/s</td><td class="num"><b>201,877 msg/s peak</b> <em>(190k sustained)</em></td><td class="num">80–160 ms</td><td class="num">0</td><td>17% <em>(screen)</em> / 2.5–2.6 GB</td></tr>
+      <tr class="ed-tradewinds"><td><b>TradeWinds</b></td><td class="num">239 <small>+ WorldSystem</small></td><td class="num">5,977</td><td class="num"><b>64 → 128 → 256 → 512</b></td><td class="num"><b>3,070 → 6,142 → 12,286 → 24,439 msg/s</b></td><td class="num">—</td><td class="num"><b>110–160 ms</b></td><td class="num"><b>0</b></td><td><b>30% @ 512 clients / 2.6 GB</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note"><b>Note</b> <b>Realistic vs. Firehose:</b> A normal browser viewing a screen only subscribes to the widgets on that screen (typically 20–60 tags). The <em>Worst-Case Firehose</em> column subscribes every client to <b>every tag in the project</b> simultaneously — roughly 15–60× heavier than typical operator traffic — to prove server headroom under extreme load.</div>
+  <h3 id="2-fast-polling-500-ms-with-full-historian-logging">2. Fast Polling (<code>500 ms</code>) with Full Historian Logging</h3>
+  <p>Tested on <b>63 Modbus devices (<code>1,575</code> logged tags, <code>Mode: OnChange</code>, <code>Deadband: 0</code>)</b> at <code>500 ms</code> poll rate (~2,000 continuously changing rows/sec) with 32 concurrent TLS clients:</p>
+  <div class="tscroll wide">
+  <table>
+    <thead><tr><th>Historian Backend</th><th class="num">Screen Load (<code>32 × 48</code>)</th><th class="num">Firehose (<code>32 × all 1,577</code>)</th><th class="num">Steady p95 Lag</th><th>VM CPU / RAM</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><b>XML (<code>telemetry_YYYY-MM-DD.csv</code>)</b></td><td class="num">2,969–3,072 msg/s</td><td class="num">94,349 msg/s</td><td class="num">120–170 ms</td><td>11–21% / 2.5 GB (flat)</td><td>124 Mbps outbound during firehose</td></tr>
+      <tr><td><b>SQLite (<code>data\historian.db</code>)</b></td><td class="num">2,951–2,973 msg/s</td><td class="num">95,645 msg/s</td><td class="num"><b>80–100 ms</b></td><td><b>19% / 2.5 GB (flat)</b></td><td><code>historian.db-wal</code> capped at <b>4 MB</b>; <code>audit_trail.db</code> isolated at 12 KB</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h2 id="network-sizing--ot--it-separation">Network Sizing &amp; OT / IT Separation</h2>
+  <p>Network bandwidth scales with <code>clients × subscribed tags per screen × update rate</code>:</p>
+  <div class="tscroll">
+  <table>
+    <thead><tr><th>Scenario</th><th class="num">Measured Outbound Bandwidth</th><th>Recommended Network</th></tr></thead>
+    <tbody>
+      <tr><td><b>64 clients × 48 tags @ <code>1000 ms</code></b></td><td class="num"><b>4.2 Mbps</b></td><td>100 Mbps or 1 Gbps LAN</td></tr>
+      <tr><td><b>32 clients × 48 tags @ <code>500 ms</code></b></td><td class="num"><b>4.1 Mbps</b></td><td>100 Mbps or 1 Gbps LAN</td></tr>
+      <tr><td><b>512 clients × 48 tags @ <code>1000 ms</code></b></td><td class="num"><b>32.4 Mbps</b></td><td>100 Mbps minimum, <b>1 Gbps recommended</b></td></tr>
+      <tr><td><b>64 clients × 3,177 tags (unfiltered firehose)</b></td><td class="num"><b>245 Mbps</b></td><td><b>Gigabit Ethernet (1 Gbps) required</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="warn"><b>Important</b> <b>Separate OT (PLC) and IT (Web Client) NICs on high-load servers:</b> In mixed-network testing (62 local devices + a physical PLC on the LAN), a sudden burst of dozens of simultaneous TLS handshakes and snapshot frames on a shared NIC can momentarily delay an external PLC poll past the 2-second Modbus TCP socket timeout. <code>ModbusTcpChannel</code> isolates the fault and auto-reconnects on the next cycle without affecting other devices, but dedicating one NIC/VLAN to <b>PLC traffic (OT)</b> and a second NIC/VLAN to <b>operator browsers (IT)</b> eliminates that contention entirely.</div>
+  <h2 id="slow-client--backpressure-behaviour">Slow-Client &amp; Backpressure Behaviour</h2>
+  <p><code>SentinelServer</code> uses a <b>latest-value-wins coalescing queue</b> per WebSocket connection (one pending frame per tag ID).</p>
+  <ul>
+    <li><b>Slow or mobile clients cannot degrade healthy operators:</b> In 5-minute and 7-minute endurance soaks with deliberately throttled clients (<code>50 ms/message</code>), healthy clients stayed locked at <b>20–130 ms p95</b> with <b>0</b> reconnects while server RAM remained completely flat.</li>
+    <li><b>Bounded backlog:</b> Once OS/TLS TCP buffers fill on a severely stalled client, intermediate tag updates are coalesced in memory so server RAM per client never exceeds one frame per tag.</li>
+  </ul>
+  <h2 id="poll-rates--historian-disk-sizing">Poll Rates &amp; Historian Disk Sizing</h2>
+  <h3 id="choosing-a-poll-rate">Choosing a Poll Rate</h3>
+  <ul>
+    <li><b><code>1000 ms</code></b> is the recommended default for most industrial SCADA screens and trends.</li>
+    <li><b><code>500 ms</code></b> doubles Modbus traffic, WebSocket frame rate, and historian write volume. Use it selectively on fast-moving equipment rather than globally across hundreds of devices unless required.</li>
+  </ul>
+  <h3 id="typical-plant-tag--logging-ratios">Typical Plant Tag &amp; Logging Ratios</h3>
+  <ul>
+    <li>A typical field Modbus device (VFD, power meter, remote I/O, compact PLC) exposes <b>20–50 tags</b> (simple transmitters: 2–10; large plant PLCs: 50–250+).</li>
+    <li>In real production projects, typically <b>15%–35%</b> of tags need historian logging (key process variables, run/fault states, production counters, compliance points) — setpoints and operator commands are recorded by the <b>Audit Trail</b> on change instead.</li>
+    <li>Always configure a sensible <b>Deadband</b> (e.g. <code>0.1%–0.5%</code> of span) on noisy analog floats so sensor jitter does not flood the historian.</li>
+  </ul>
+  <h3 id="measured-disk-growth">Measured Disk Growth</h3>
+  <div class="tscroll">
+  <table>
+    <thead><tr><th>Workload</th><th class="num">Approx. Write Rate</th><th class="num">XML CSV (<code>telemetry_*.csv</code>)</th><th class="num">SQLite (<code>historian.db</code>, indexed)</th></tr></thead>
+    <tbody>
+      <tr><td><b>Worst-case torture test</b> (<code>63 devices @ 500 ms</code>, <code>Deadband: 0</code>)</td><td class="num">~2,000 rows/sec</td><td class="num">~5.2 MB/min (~7.5 GB/day)</td><td class="num">~10 MB/min (~14 GB/day)</td></tr>
+      <tr><td><b>Typical 6,000-tag plant</b> (<code>25% logged</code>, analog deadbands)</td><td class="num">~200 rows/sec</td><td class="num">~0.5 MB/min (~0.75 GB/day)</td><td class="num">~1.0 MB/min (~1.4 GB/day)</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><b>SQLite WAL health:</b> Under sustained ~2,000 rows/sec writes, <code>historian.db-wal</code> auto-checkpointed cleanly at <b>4 MB</b> (<code>4,096 KB</code>) without falling behind, and <code>audit_trail.db</code> remained completely separate and untouched.</li>
+    <li><b>Storage recommendation:</b> Use an <b>SSD / NVMe</b> drive whenever SQLite historian logging is enabled on Pro, Clipper, or TradeWinds installations.</li>
+  </ul>
+  <h2 id="recommended-server-hardware-by-edition">Recommended Server Hardware by Edition</h2>
+  <p>While SentinelSCADA runs comfortably on minimal hardware (as shown in the 4 GB VM benchmarks above), the table below gives comfortable production headroom for OS overhead, historian storage, and client reconnect bursts. The CPU recommendations include headroom; different core counts were not benchmarked against each other.</p>
+  <div class="tscroll wide">
+  <table>
+    <thead><tr><th>Edition</th><th>Drivers / Clients</th><th>Recommended CPU</th><th>Recommended RAM</th><th>Disk</th><th>Network</th></tr></thead>
+    <tbody>
+      <tr class="ed-home"><td><b>Home / Standard</b></td><td>Up to 32 drivers / 8 clients</td><td>2-core x64</td><td>4 GB</td><td>SSD (20+ GB free)</td><td>100 Mbps / 1 Gbps</td></tr>
+      <tr class="ed-pro"><td><b>Pro</b></td><td>Up to 64 drivers / 32 clients</td><td>4-core x64</td><td>8 GB</td><td>SSD (50+ GB free)</td><td>1 Gbps</td></tr>
+      <tr class="ed-clipper"><td><b>Clipper</b></td><td>Up to 128 drivers / 64 clients</td><td>4–8 core x64</td><td>8–16 GB</td><td>NVMe / SSD (100+ GB free)</td><td><b>1 Gbps</b> <em>(dual NIC OT/IT recommended)</em></td></tr>
+      <tr class="ed-tradewinds"><td><b>TradeWinds</b></td><td>Up to 240 drivers / 128–256+ clients</td><td>8-core x64</td><td>16 GB</td><td>NVMe / SSD (250+ GB free)</td><td><b>1 Gbps</b> <em>(dedicated OT + IT NICs recommended)</em></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h2 id="glossary-of-terms--abbreviations">Glossary of Terms &amp; Abbreviations</h2>
+  <p>Plain-English guide to the technical terms and abbreviations used on this page:</p>
+  <div class="tscroll">
+  <table>
+    <thead><tr><th>Term / Abbreviation</th><th>Plain-English Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Modbus TCP</b></td><td>The standard industrial network protocol used to read measurements from and send commands to PLCs, VFDs, meters, and sensors over Ethernet.</td></tr>
+      <tr><td><b>PLC / VFD</b></td><td><b>Programmable Logic Controller</b> (industrial control computer) / <b>Variable Frequency Drive</b> (motor speed controller).</td></tr>
+      <tr><td><b>Driver / Device</b></td><td>A single configured connection inside SentinelSCADA (such as one Modbus PLC, ModbusSIM, the built-in WorldSystem clock or AstroPLC - ST Engine).</td></tr>
+      <tr><td><b>Live Tags (Points)</b></td><td>Individual values monitored or controlled by the server (e.g. a temperature reading, tank level, motor run state, or alarm bit).</td></tr>
+      <tr><td><b>Poll Rate (<code>1000 ms</code> / <code>500 ms</code>)</b></td><td>How often SentinelSCADA asks each PLC for fresh readings, in milliseconds (<code>1000 ms</code> = once per second; <code>500 ms</code> = twice per second).</td></tr>
+      <tr><td><b>Concurrent TLS Clients (<code>wss://</code>)</b></td><td>The number of web browsers connected to the server <b>at the exact same time</b> over an encrypted connection. <b>TLS (Transport Layer Security)</b> is the encryption protocol behind HTTPS and secure WebSockets (<code>wss://</code>) that protects traffic in transit (the successor to SSL).</td></tr>
+      <tr><td><b>Realistic Screen Load (<code>48 tags/client</code>)</b></td><td>Normal real-world operator usage: each browser only asks the server for the ~48 tags visible on the screen that operator is currently looking at.</td></tr>
+      <tr><td><b>Worst-Case Firehose (<code>all tags</code>)</b></td><td>An extreme stress test where every connected browser receives <b>every single tag in the entire project</b> on every poll, regardless of which screen is open. Used to prove headroom, not typical daily traffic.</td></tr>
+      <tr><td><b><code>msg/s</code> (Messages per Second)</b></td><td>Total live tag updates sent by the server to all connected browsers combined every second.</td></tr>
+      <tr><td><b>Steady <code>p95</code> Lag</b></td><td>Delivery delay from the server reading a value to the browser receiving it. <b><code>p95</code> (95th percentile)</b> means 95% of all updates arrived faster than this number (e.g. <code>120 ms</code> = just over a tenth of a second — imperceptible to the human eye).</td></tr>
+      <tr><td><b>Reconnects</b></td><td>How many times a connected browser was unexpectedly dropped and had to reconnect during a test. <b><code>0</code></b> means every connection stayed rock-solid throughout.</td></tr>
+      <tr><td><b>VM (Virtual Machine)</b></td><td>A software-emulated server running inside a host computer. The benchmarks used a modest 4 GB RAM Windows Server 2022 VM.</td></tr>
+      <tr><td><b>CPU / RAM</b></td><td><b>Central Processing Unit</b> (processor workload percentage) and <b>Random Access Memory</b> (active memory used). Flat RAM over time confirms there are no memory leaks.</td></tr>
+      <tr><td><b>Mbps / Gbps</b></td><td><b>Megabits / Gigabits per second</b> — network speed. Standard office Ethernet is <code>100 Mbps</code> or <code>1 Gbps</code> (<code>1,000 Mbps</code>).</td></tr>
+      <tr><td><b>NIC / VLAN</b></td><td><b>Network Interface Card</b> (physical Ethernet port on the server) / <b>Virtual LAN</b> (logically separated network).</td></tr>
+      <tr><td><b>OT / IT Separation</b></td><td>Best practice of keeping <b>Operational Technology</b> (factory PLCs and controllers) on a separate network card/VLAN from <b>Information Technology</b> (office PCs and operator web browsers) so heavy browser traffic can never interfere with PLC polling.</td></tr>
+      <tr><td><b>Backpressure &amp; Coalescing</b></td><td>What happens when a slow browser (e.g. on weak Wi-Fi) cannot keep up with live updates. SentinelSCADA uses <b>latest-value-wins coalescing</b> — it skips old intermediate values for that slow browser so it always sees the newest reading, without wasting server memory or slowing down anyone else.</td></tr>
+      <tr><td><b>Historian</b></td><td>The server's built-in data logger that records tag values over time for trend charts and reports.</td></tr>
+      <tr><td><b>XML Mode (<code>telemetry_*.csv</code>)</b></td><td>Simple file-based storage mode where daily trend data is appended to plain CSV text files.</td></tr>
+      <tr><td><b>SQLite &amp; WAL (<code>historian.db-wal</code>)</b></td><td>Database storage mode (<code>historian.db</code>). <b>WAL (Write-Ahead Log)</b> is SQLite's high-speed journaling file that lets trend charts read data smoothly while thousands of new rows per second are being written; SQLite periodically folds it back into the main database ("checkpointing").</td></tr>
+      <tr><td><b>Deadband</b></td><td>A small ignore-threshold on analog sensors (e.g. <code>±0.1°C</code>). Prevents tiny electrical noise from creating unnecessary historian records when a reading has not meaningfully changed.</td></tr>
+      <tr><td><b>Audit Trail (<code>audit_trail.db</code>)</b></td><td>The separate, tamper-evident compliance database recording <em>who</em> logged in, changed a setpoint, or acknowledged an alarm (used for regulatory compliance such as 21 CFR Part 11). Kept separate from <code>historian.db</code> so high-volume sensor logging never crowds out audit records.</td></tr>
+      <tr><td><b>SSD / NVMe</b></td><td>Solid-State Drive / high-speed PCIe Solid-State Drive — strongly recommended over older spinning hard disks when logging historian data.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <footer>
+    <p><a href="../../">Back to SentinelSCADA</a></p>
+  </footer>
+</body>
+</html>
