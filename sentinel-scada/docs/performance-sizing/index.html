@@ -49,7 +49,7 @@
   <h1>SentinelSCADA — Performance, Sizing &amp; Hardware Guidelines</h1>
   <p>This guide summarises verified benchmark results and practical sizing guidelines for CPU, RAM, network, and historian disk storage across all SentinelSCADA editions. If any technical terms or abbreviations are unfamiliar, please see the full <a href="#glossary-of-terms--abbreviations">Glossary of Terms &amp; Abbreviations</a> at the bottom of this page for plain-English explanations.</p>
   <h2 id="verified-benchmark-summary">Verified Benchmark Summary</h2>
-  <p>All figures below were measured on a modest <b>4 GB RAM Windows Server 2022 VM (x64, 4 virtual CPUs, 2.11 GHz)</b> running both <code>SentinelServer</code> and a 240-device Modbus TCP test rig (<code>ModbusHydra</code>) on the same host, with external TLS WebSocket clients (<code>wss://</code>) connecting over Ethernet.</p>
+  <p>Unless a section says otherwise, the figures below were measured on a modest <b>4 GB RAM Windows Server 2022 VM (x64, 4 virtual CPUs, 2.11 GHz)</b> running both <code>SentinelServer</code> and a 240-device Modbus TCP test rig (<code>ModbusHydra</code>) on the same host, with external TLS WebSocket clients (<code>wss://</code>) connecting over Ethernet.</p>
   <h3 id="1-edition-scaling-1000-ms-poll-rate-25-pointsdevice">1. Edition Scaling (<code>1000 ms</code> poll rate, 25 points/device)</h3>
   <div class="tscroll wide">
   <table>
@@ -75,6 +75,18 @@
     </tbody>
   </table>
   </div>
+  <h3 id="3-high-density-industrial-scale-6000--60000-live-tags-tradewinds">3. High-Density Industrial Scale (<code>6,000</code> → <code>60,000</code> Live Tags, TradeWinds)</h3>
+  <p>Measured on the same <b>4 GB RAM Windows Server VM</b> polling an external multi-PLC Modbus TCP farm (<code>1000 ms</code> poll rate, 120-register / 1,000-coil block packing, mixed <code>Coil</code> / <code>UInt16</code> / <code>Float32</code> tags) with external TLS WebSocket clients (<code>wss://</code>):</p>
+  <div class="tscroll wide">
+  <table>
+    <thead><tr><th>Industry Profile</th><th class="num">Modbus PLCs</th><th class="num">Live Tags</th><th class="num">Realistic Screen Load (<code>64 × 48</code>)</th><th class="num">Slow-Client Isolation (<code>60 fast + 4 slow</code>)</th><th class="num">Worst-Case Firehose (<code>all tags</code>)</th><th class="num">Steady p95 Lag</th><th class="num">Reconnects</th><th>VM CPU / RAM</th></tr></thead>
+    <tbody>
+      <tr class="ed-tradewinds"><td><b>Water &amp; Wastewater</b></td><td class="num">20</td><td class="num"><b>6,000</b></td><td class="num">3,072 msg/s <small>100%</small></td><td class="num">2,880 msg/s <small>100%</small></td><td class="num"><b>200,672 peak</b> <small>32 × 6k</small></td><td class="num">0 ms drift</td><td class="num"><b>0</b></td><td>4% <em>(base)</em> / 2.1 GB</td></tr>
+      <tr class="ed-tradewinds"><td><b>Food, Bev &amp; Pharma</b></td><td class="num">30</td><td class="num"><b>18,000</b></td><td class="num">3,072 msg/s <small>100%</small></td><td class="num">2,880 msg/s <small>100%</small></td><td class="num"><b>287,988 peak</b> <small>16 × 18k</small></td><td class="num"><b>20–50 ms</b></td><td class="num"><b>0</b></td><td>7% <em>(base)</em> / 2.3 GB</td></tr>
+      <tr class="ed-tradewinds"><td><b>Oil, Gas &amp; Petrochem</b></td><td class="num">60</td><td class="num"><b>60,000</b></td><td class="num"><b>3,071 msg/s</b> <small>99.97%</small></td><td class="num"><b>2,836 msg/s</b> <small>98.5%</small></td><td class="num"><b>421,681 peak</b> <small>8 × 60k, 473 Mbps TLS</small></td><td class="num"><b>30–40 ms</b> <small>screen</small> <b>210–460 ms</b> <small>firehose</small></td><td class="num"><b>0</b></td><td><b>14%</b> <em>(base)</em> · <b>68%</b> <em>(firehose)</em> / 2.7–3.1 GB <em>(flat)</em></td></tr>
+    </tbody>
+  </table>
+  </div>
   <h2 id="network-sizing--ot--it-separation">Network Sizing &amp; OT / IT Separation</h2>
   <p>Network bandwidth scales with <code>clients × subscribed tags per screen × update rate</code>:</p>
   <div class="tscroll">
@@ -85,6 +97,7 @@
       <tr><td><b>32 clients × 48 tags @ <code>500 ms</code></b></td><td class="num"><b>4.1 Mbps</b></td><td>100 Mbps or 1 Gbps LAN</td></tr>
       <tr><td><b>512 clients × 48 tags @ <code>1000 ms</code></b></td><td class="num"><b>32.4 Mbps</b></td><td>100 Mbps minimum, <b>1 Gbps recommended</b></td></tr>
       <tr><td><b>64 clients × 3,177 tags (unfiltered firehose)</b></td><td class="num"><b>245 Mbps</b></td><td><b>Gigabit Ethernet (1 Gbps) required</b></td></tr>
+      <tr><td><b>8 clients × 60,000 tags (unfiltered firehose, 421k msg/s)</b></td><td class="num"><b>473 Mbps</b></td><td><b>Gigabit Ethernet (1 Gbps) required</b></td></tr>
     </tbody>
   </table>
   </div>

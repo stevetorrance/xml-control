@@ -26,7 +26,7 @@
 
   <h2>System architecture</h2>
 
-  <p>The application has two parts: an ASP.NET web server back end running as a Windows Service on the host PC, and a browser-based front end, where all design and rendering take place. That can be a single local browser, or many clients connected over your LAN.</p>
+  <p>The application has two parts: an ASP.NET web server back end running as a regular application on the host PC (started from its icon or by a scheduled task), and a browser-based front end, where all design and rendering take place. That can be a single local browser, or many clients connected over your LAN.</p>
 
   <p>The two parts have very distinct purposes. The server side, and all of its configuration, is reached from a <b>tray icon</b>.</p>
   <figure>
@@ -80,7 +80,7 @@
     <img src="06.png" alt="The User Guide displayed in the web client" width="984" height="646">
   </figure>
 
-  <p>For the server service, choose <b>Help (Server Guide)</b> from the tray icon.</p>
+  <p>For the server, choose <b>Help (Server Guide)</b> from the tray icon.</p>
   <figure>
     <img src="07.png" alt="The Help (Server Guide) entry on the tray icon menu" width="246" height="127">
   </figure>
@@ -93,7 +93,7 @@
   <h2>Summary</h2>
 
   <ul class="recap">
-    <li>SentinelSCADA has a <b>server</b> (a Windows Service, managed from the tray icon) and a <b>web client</b> (where you design and run).</li>
+    <li>SentinelSCADA has a <b>server</b> (a regular Windows application, managed from the tray icon) and a <b>web client</b> (where you design and run).</li>
     <li>Security is set per project: <b>XML</b>, <b>SQLite</b> or <b>Keycloak</b>.</li>
     <li>There are three display modes: <b>Design</b>, <b>Run</b> and <b>Kiosk</b>.</li>
     <li>Help is in two places: <b>Help (User Guide)</b> in the client and <b>Help (Server Guide)</b> on the tray icon.</li>
